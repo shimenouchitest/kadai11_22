@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>音声メモ</title>
+<style>
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+  }
+
+  body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    min-height: 100vh;
+    padding: 20px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+
+  .container {
+    background: rgba(255, 255, 255, 0.95);
+    border-radius: 20px;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+    padding: 40px;
+    max-width: 600px;
+    width: 100%;
+    backdrop-filter: blur(10px);
+  }
+
+  h2 {
+    color: #667eea;
+    margin-bottom: 30px;
+    text-align: center;
+    font-size: 28px;
+    font-weight: 600;
+  }
+
+  .control-section {
+    display: flex;
+    gap: 15px;
+    margin-bottom: 25px;
+    flex-wrap: wrap;
+  }
+
+  button {
+    flex: 1;
+    padding: 15px 25px;
+    font-size: 16px;
+    border: none;
+    border-radius: 12px;
+    cursor: pointer;
+    font-weight: 600;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+    min-width: 150px;
+  }
+
+  #startBtn {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+  }
+
+  #startBtn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+  }
+
+  #startBtn:active {
+    transform: translateY(0);
+  }
+
+  #startBtn.recording {
+    background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+    animation: pulse 1.5s infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.7; }
+  }
+
+  #saveBtn {
+    background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+    color: white;
+  }
+
+  #saveBtn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(79, 172, 254, 0.4);
+  }
+
+  #saveBtn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    transform: none;
+  }
+
+  textarea {
+    width: 100%;
+    min-height: 120px;
+    padding: 15px;
+    border: 2px solid #e0e0e0;
+    border-radius: 12px;
+    font-size: 16px;
+    font-family: inherit;
+    resize: vertical;
+    transition: border-color 0.3s ease;
+    margin-bottom: 20px;
+  }
+
+  textarea:focus {
+    outline: none;
+    border-color: #667eea;
+  }
+
+  .memo-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 15px;
+    margin-top: 30px;
+  }
+
+  .memo-header h3 {
+    color: #333;
+    font-size: 20px;
+  }
+
+  .memo-count {
+    background: #667eea;
+    color: white;
+    padding: 5px 15px;
+    border-radius: 20px;
+    font-size: 14px;
+  }
+
+  #memoList {
+    max-height: 400px;
+    overflow-y: auto;
+  }
+
+  .memo {
+    background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);
+    padding: 15px 20px;
+    border-radius: 12px;
+    margin-bottom: 12px;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1);
+    animation: slideIn 0.3s ease;
+    position: relative;
+    transition: transform 0.2s ease;
+  }
+
+  .memo:hover {
+    transform: translateX(5px);
+  }
+
+  @keyframes slideIn {
+    from {
+      opacity: 0;
+      transform: translateY(-10px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  .memo-time {
+    font-size: 12px;
+    color: #666;
+    margin-bottom: 8px;
+    font-weight: 600;
+  }
+
+  .memo-text {
+    color: #333;
+    line-height: 1.6;
+    word-wrap: break-word;
+  }
+
+  .delete-btn {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    background: rgba(255, 255, 255, 0.9);
+    border: none;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    cursor: pointer;
+    font-size: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s ease;
+    padding: 0;
+    min-width: unset;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+  }
+
+  .delete-btn:hover {
+    background: #ff4757;
+    color: white;
+    transform: rotate(90deg);
+  }
+
+  .empty-state {
+    text-align: center;
+    padding: 40px 20px;
+    color: #999;
+  }
+
+  .empty-state-icon {
+    font-size: 48px;
+    margin-bottom: 10px;
+  }
+
+  #memoList::-webkit-scrollbar {
+    width: 8px;
+  }
+
+  #memoList::-webkit-scrollbar-track {
+    background: #f1f1f1;
+    border-radius: 10px;
+  }
+
+  #memoList::-webkit-scrollbar-thumb {
+    background: #667eea;
+    border-radius: 10px;
+  }
+
+  @media (max-width: 600px) {
+    .container {
+      padding: 25px;
+    }
+
+    .control-section {
+      flex-direction: column;
+    }
+
+    button {
+      width: 100%;
+    }
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <h2>🎤 音声メモアプリ</h2>
+
+  <div class="control-section">
+    <button id="startBtn">🎤 音声入力スタート</button>
+    <button id="saveBtn">💾 保存</button>
+  </div>
+
+  <textarea id="result" placeholder="ここに音声が文字として表示されます..."></textarea>
+
+  <div class="memo-header">
+    <h3>保存されたメモ</h3>
+    <span class="memo-count" id="memoCount">0件</span>
+  </div>
+
+  <div id="memoList">
+    <div class="empty-state">
+      <div class="empty-state-icon">📝</div>
+      <p>まだメモがありません</p>
+    </div>
+  </div>
+</div>
+
+<script>
+const recognition = new (window.SpeechRecognition || window.webkitSpeechRecognition)();
+recognition.lang = "ja-JP";
+recognition.continuous = false;
+recognition.interimResults = false;
+
+const startBtn = document.getElementById("startBtn");
+const saveBtn = document.getElementById("saveBtn");
+const resultArea = document.getElementById("result");
+const memoList = document.getElementById("memoList");
+const memoCount = document.getElementById("memoCount");
+
+let memos = [];
+
+recognition.onresult = (e) => {
+  resultArea.value = e.results[0][0].transcript;
+  startBtn.classList.remove("recording");
+  startBtn.textContent = "🎤 音声入力スタート";
+};
+
+recognition.onend = () => {
+  startBtn.classList.remove("recording");
+  startBtn.textContent = "🎤 音声入力スタート";
+};
+
+recognition.onerror = () => {
+  startBtn.classList.remove("recording");
+  startBtn.textContent = "🎤 音声入力スタート";
+  alert("音声認識エラーが発生しました");
+};
+
+startBtn.onclick = () => {
+  if (startBtn.classList.contains("recording")) {
+    recognition.stop();
+  } else {
+    recognition.start();
+    startBtn.classList.add("recording");
+    startBtn.textContent = "⏹️ 停止";
+  }
+};
+
+saveBtn.onclick = () => {
+  const text = resultArea.value.trim();
+  if (!text) {
+    alert("メモの内容を入力してください");
+    return;
+  }
+
+  const time = new Date().toLocaleString("ja-JP");
+  const memo = { id: Date.now(), time, text };
+  memos.unshift(memo);
+
+  renderMemos();
+  resultArea.value = "";
+};
+
+function renderMemos() {
+  if (memos.length === 0) {
+    memoList.innerHTML = `
+      <div class="empty-state">
+        <div class="empty-state-icon">📝</div>
+        <p>まだメモがありません</p>
+      </div>
+    `;
+    memoCount.textContent = "0件";
+    return;
+  }
+
+  memoList.innerHTML = memos.map(memo => `
+    <div class="memo">
+      <button class="delete-btn" onclick="deleteMemo(${memo.id})">×</button>
+      <div class="memo-time">${memo.time}</div>
+      <div class="memo-text">${memo.text}</div>
+    </div>
+  `).join("");
+
+  memoCount.textContent = `${memos.length}件`;
+}
+
+function deleteMemo(id) {
+  memos = memos.filter(memo => memo.id !== id);
+  renderMemos();
+}
+
+renderMemos();
+</script>
+
+</body>
+</html>
